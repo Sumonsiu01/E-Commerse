@@ -1,0 +1,37 @@
+{% extends "myapp/layouts/main.html" %}
+
+{% block content %}
+<div class="py-3 bg-primary">
+    <div class="container">
+        <a class="text-white" href="{% url 'home' %}">Home/</a>
+        <a class="text-white" href="{% url 'collection' %}">Collection/</a>
+        <a class="text-white" href="{% url 'collection_detail' category.slug %}">{{ category.name }}</a>
+    </div>
+</div>
+
+<div class="container py-5">
+    <h1 class="text-center mb-4">{{ category.name }}</h1>
+
+    <div class="row">
+        {% for product in products %}
+        <div class="col-md-3 col-sm-6 mb-4">
+            <!-- 🔗 এখানে লিঙ্কটা ঠিক করে দিলাম -->
+            <a href="{% url 'productview' category.slug product.slug %}" class="text-decoration-none text-dark">
+                <div class="card shadow-sm" style="max-width: 220px; margin: auto;">
+                    {% if product.product_image %}
+                    <img src="{{ product.product_image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 150px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body text-center p-2">
+                        <h6 class="card-title mb-0">{{ product.name }}</h6>
+                        <div class="mt-1">
+                            <span class="text-muted text-decoration-line-through">{{ product.original_price }}</span>
+                            <span class="fw-bold text-success ms-2">{{ product.selling_price }}</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock content %}

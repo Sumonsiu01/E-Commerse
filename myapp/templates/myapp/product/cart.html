@@ -1,0 +1,70 @@
+{% extends "myapp/layouts/main.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <h2>Your Cart</h2>
+
+    {% if cart_items %}
+        <ul class="list-group mb-3">
+            {% for item in cart_items %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ item.product.name }}</strong>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <button type="button" class="btn btn-outline-secondary btn-sm me-2" onclick="updateCartQty({{ item.id }}, -1)">-</button>
+                        <input type="number" id="cart-qty-{{ item.id }}" value="{{ item.quantity }}" min="1" class="form-control text-center me-2" style="width:70px;">
+                        <button type="button" class="btn btn-outline-secondary btn-sm me-3" onclick="updateCartQty({{ item.id }}, 1)">+</button>
+                        ৳ <span id="cart-subtotal-{{ item.id }}">{{ item.subtotal }}</span>
+
+                        <!-- Delete button -->
+                        <form action="{% url 'remove_from_cart' item.id %}" method="POST" class="d-inline ms-3">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <h4>Total: ৳ <span id="cart-total">{{ total }}</span></h4>
+            <a href="{% url 'checkout' %}" class="btn btn-success">Order Now</a>
+        </div>
+
+    {% else %}
+        <p class="text-muted">Your cart is empty.</p>
+    {% endif %}
+</div>
+
+<!-- JS for live quantity update -->
+<script>
+function updateCartQty(itemId, change){
+    const input = document.getElementById(`cart-qty-${itemId}`);
+    let qty = parseInt(input.value);
+    qty += change;
+    if(qty < 1) qty = 1;
+    input.value = qty;
+
+    // Update subtotal
+    const price = parseFloat(input.dataset.price || input.getAttribute('data-price'));
+    document.getElementById(`cart-subtotal-${itemId}`).innerText = (price * qty).toFixed(2);
+
+    // Update total
+    let total = 0;
+    document.querySelectorAll('input[id^="cart-qty-"]').forEach(inp => {
+        const id = inp.id.split('-')[2];
+        const sub = parseFloat(document.getElementById(`cart-subtotal-${id}`).innerText);
+        total += sub;
+    });
+    document.getElementById('cart-total').innerText = total.toFixed(2);
+}
+
+// Initialize data-price attributes
+{% for item in cart_items %}
+document.getElementById('cart-qty-{{ item.id }}').setAttribute('data-price', '{{ item.product.selling_price }}');
+{% endfor %}
+</script>
+{% endblock %}

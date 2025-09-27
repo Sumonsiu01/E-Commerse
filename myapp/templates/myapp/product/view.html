@@ -1,0 +1,119 @@
+{% extends "myapp/layouts/main.html" %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<div class="py-3 bg-primary">
+    <div class="container">
+        <a class="text-white" href="{% url 'home' %}">Home /</a>
+        <a class="text-white" href="{% url 'collection' %}">Collection /</a>
+        <a class="text-white" href="{% url 'collection_detail' category.slug %}">{{ category.name }} /</a>
+        <span class="text-white">{{ product.name }}</span>
+    </div>
+</div>
+
+<!-- Product Details -->
+<div class="container py-5">
+    <div class="row">
+        <!-- Product Image -->
+        <div class="col-md-6">
+            {% if product.product_image %}
+                <img src="{{ product.product_image.url }}" alt="{{ product.name }}" class="img-fluid rounded shadow-sm">
+            {% else %}
+                <img src="https://via.placeholder.com/500" alt="No Image" class="img-fluid rounded shadow-sm">
+            {% endif %}
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-md-6">
+            <h1 class="mb-3">{{ product.name }}</h1>
+            <p class="text-muted">Category: {{ category.name }}</p>
+
+            <!-- Price -->
+            <h3 class="text-success">৳ {{ product.selling_price }}</h3>
+            <p><del class="text-danger">৳ {{ product.original_price }}</del></p>
+
+            <!-- Stock Info -->
+            {% if product.quantity > 0 %}
+                <p class="text-success"><strong>In Stock:</strong> {{ product.quantity }} items available</p>
+            {% else %}
+                <p class="text-danger"><strong>Out of Stock</strong></p>
+            {% endif %}
+
+            <!-- Trending -->
+            {% if product.trending %}
+                <p class="badge bg-warning text-dark">
+                    <i class="bi bi-lightning-fill"></i> Trending
+                </p>
+            {% endif %}
+
+            <!-- Description -->
+            <p class="mt-3">{{ product.description }}</p>
+
+            <!-- Quantity Selector + Actions -->
+            <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                {% csrf_token %}
+                <div class="d-flex align-items-center mb-3">
+                    <label for="quantity" class="me-2"><strong>Quantity:</strong></label>
+                    <button type="button" class="btn btn-outline-secondary" id="decrease">-</button>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.quantity }}" class="form-control text-center mx-2" style="width: 70px;">
+                    <button type="button" class="btn btn-outline-secondary" id="increase">+</button>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">Add to Cart</button>
+                    <a href="{% url 'add_to_wishlist' product.id %}" class="btn btn-outline-secondary">Add to Wishlist</a>
+
+                    <!-- Compare Button -->
+                    <a href="{% url 'add_to_compare' product.id %}" 
+                       class="btn {% if request.session.compare_list and product.id|stringformat:'s' in request.session.compare_list %}btn-info text-white{% else %}btn-outline-info{% endif %} compare-btn"
+                       data-product-id="{{ product.id }}">
+                        <i class="bi bi-arrow-left-right"></i> 
+                        {% if request.session.compare_list and product.id|stringformat:'s' in request.session.compare_list %}Added{% else %}Compare{% endif %}
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- JS for Quantity Buttons -->
+<script>
+const decreaseBtn = document.getElementById('decrease');
+const increaseBtn = document.getElementById('increase');
+const quantityInput = document.getElementById('quantity');
+const maxQty = parseInt(quantityInput.getAttribute('max'));
+
+decreaseBtn.addEventListener('click', () => {
+    let current = parseInt(quantityInput.value);
+    if (current > 1) quantityInput.value = current - 1;
+});
+
+increaseBtn.addEventListener('click', () => {
+    let current = parseInt(quantityInput.value);
+    if (current < maxQty) quantityInput.value = current + 1;
+});
+
+// Compare Button JS
+document.querySelectorAll('.compare-btn').forEach(btn => {
+    btn.addEventListener('click', function(e){
+        e.preventDefault();
+        if(this.innerText.trim() === "Compare"){
+            this.innerText = "Added";
+            this.classList.remove("btn-outline-info");
+            this.classList.add("btn-info", "text-white");
+        } else {
+            this.innerText = "Compare";
+            this.classList.remove("btn-info", "text-white");
+            this.classList.add("btn-outline-info");
+        }
+
+        // AJAX call to server
+        fetch(this.href, {method: 'GET'})
+            .then(res => console.log('Compare list updated'))
+            .catch(err => console.error(err));
+    });
+});
+</script>
+
+{% endblock content %}

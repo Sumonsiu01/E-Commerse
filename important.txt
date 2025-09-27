@@ -1,0 +1,38 @@
+pip install django-jazzmin for beutifull admin dashboard
+
+1. AI-Powered Search & Recommendation
+
+Smart Search → ইউজার “লাল শার্ট” লিখলে color filter + related suggestions।
+
+Recommendation Engine → “যারা এই পণ্য কিনেছে তারা আরও এগুলোও কিনেছে” টাইপ সাজেশন।
+
+2. Wishlist + Price Drop Alerts
+
+ইউজার যদি wishlist-এ পণ্য রাখে → দাম কমলে নোটিফিকেশন পাবে।
+
+3. Product Comparison Tool
+
+ইউজার ২–৩টা product select করে একসাথে feature-wise compare করতে পারবে।
+
+4. AR (Augmented Reality) Preview
+
+feature gula add korle darun hobe
+
+
+
+Learning:
+
+Q1. For Register form which method we should use (Get/Post)?
+
+
+Bondhu, হ্যাঁ, এখানে POST method ঠিক আছে। 😎
+
+কারণ Registration form-এ আমরা user input পাঠাচ্ছি server-এ save করার জন্য।
+
+কিছু বিষয় মনে রাখতে হবে:
+
+method="POST" দরকার
+
+এটা বলে Django কে যে form data পাঠানো হবে server-এ।
+
+GET method ব্যবহার করলে data URL-এ যাবে, যা নিরাপদ নয়।

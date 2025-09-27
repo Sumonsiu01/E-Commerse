@@ -1,0 +1,33 @@
+{% extends "myapp/layouts/main.html" %}
+{% block title %}About Us{% endblock title %}
+
+{% block content %}
+<div class="container py-5">
+  <h2 class="text-center mb-4 animate__animated animate__fadeInDown">About Us</h2>
+  <p class="lead text-center text-muted mb-5 animate__animated animate__fadeInUp">
+    Welcome to our website! We are committed to delivering the best quality 
+    products and services to our customers. Our mission is to combine innovation 
+    with excellence to serve you better.
+  </p>
+
+  <div class="row text-center">
+    <div class="col-md-4 mb-4" data-aos="zoom-in">
+      <i class="bi bi-bullseye display-4 text-primary mb-3"></i>
+      <h5>Our Mission</h5>
+      <p class="text-muted">To provide innovative solutions that improve everyday life.</p>
+    </div>
+
+    <div class="col-md-4 mb-4" data-aos="zoom-in" data-aos-delay="200">
+      <i class="bi bi-eye-fill display-4 text-success mb-3"></i>
+      <h5>Our Vision</h5>
+      <p class="text-muted">To become a trusted leader in quality and innovation worldwide.</p>
+    </div>
+
+    <div class="col-md-4 mb-4" data-aos="zoom-in" data-aos-delay="400">
+      <i class="bi bi-heart-fill display-4 text-danger mb-3"></i>
+      <h5>Our Values</h5>
+      <p class="text-muted">Integrity, Excellence, and Customer Satisfaction.</p>
+    </div>
+  </div>
+</div>
+{% endblock content %}

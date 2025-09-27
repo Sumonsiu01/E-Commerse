@@ -1,0 +1,40 @@
+{% extends "myapp/layouts/main.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <h2>Your Wishlist</h2>
+
+    {% if wishlist_items %}
+        <ul class="list-group mb-3">
+            {% for item in wishlist_items %}
+                <li class="list-group-item d-flex justify-content-between align-items-center align-items-start">
+                    <!-- Product Info -->
+                    <div class="d-flex align-items-center">
+                        {% if item.product.product_image %}
+                            <img src="{{ item.product.product_image.url }}" alt="{{ item.product.name }}" class="img-thumbnail me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                        {% else %}
+                            <img src="https://via.placeholder.com/80" alt="No Image" class="img-thumbnail me-3">
+                        {% endif %}
+                        <div>
+                            <strong>{{ item.product.name }}</strong><br>
+                            <span class="text-muted">৳ {{ item.product.selling_price }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex align-items-center">
+                        <a href="{% url 'add_to_cart' item.product.id %}" class="btn btn-sm btn-primary ms-3">Add to Cart</a>
+
+                        <form action="{% url 'remove_from_wishlist' item.id %}" method="POST" class="d-inline ms-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+                        </form>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">Your wishlist is empty.</p>
+    {% endif %}
+</div>
+{% endblock %}

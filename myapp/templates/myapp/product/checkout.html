@@ -1,0 +1,78 @@
+{% extends "myapp/layouts/main.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <h2>Checkout</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Cart Items with Quantity -->
+        <h4>Cart Items</h4>
+        {% for item in cart_items %}
+        <div class="mb-3 d-flex align-items-center justify-content-between">
+            <div>
+                <strong>{{ item.product.name }}</strong>
+            </div>
+            <div class="d-flex align-items-center">
+                <button type="button" class="btn btn-outline-secondary btn-sm me-2" onclick="updateQuantity({{ item.id }}, -1)">-</button>
+                <input type="number" id="qty-{{ item.id }}" name="quantity_{{ item.id }}" value="{{ item.quantity }}" min="1" class="form-control text-center me-2" style="width: 70px;">
+                <button type="button" class="btn btn-outline-secondary btn-sm me-3" onclick="updateQuantity({{ item.id }}, 1)">+</button>
+                <span>৳ <span id="subtotal-{{ item.id }}">{{ item.subtotal }}</span></span>
+            </div>
+        </div>
+        {% endfor %}
+
+        <hr>
+
+        <!-- Checkout Form -->
+        <div class="mb-3">
+            {{ form.full_name.label_tag }}
+            {{ form.full_name }}
+        </div>
+        <div class="mb-3">
+            {{ form.phone.label_tag }}
+            {{ form.phone }}
+        </div>
+        <div class="mb-3">
+            {{ form.address.label_tag }}
+            {{ form.address }}
+        </div>
+
+        <h4>Total: ৳ <span id="total">{{ total }}</span></h4>
+        <button type="submit" class="btn btn-success">Place Order</button>
+    </form>
+</div>
+
+<!-- JS for live quantity update -->
+<script>
+    const cartItems = {{ cart_items|length }};
+    
+    function updateQuantity(itemId, change) {
+        const qtyInput = document.getElementById(`qty-${itemId}`);
+        let qty = parseInt(qtyInput.value);
+        qty += change;
+        if (qty < 1) qty = 1;
+        qtyInput.value = qty;
+
+        // Update subtotal
+        const price = parseFloat(qtyInput.dataset.price || qtyInput.getAttribute('data-price'));
+        document.getElementById(`subtotal-${itemId}`).innerText = (price * qty).toFixed(2);
+
+        // Update total
+        let total = 0;
+        document.querySelectorAll('input[id^="qty-"]').forEach(input => {
+            const id = input.id.split('-')[1];
+            const sub = parseFloat(document.getElementById(`subtotal-${id}`).innerText);
+            total += sub;
+        });
+        document.getElementById('total').innerText = total.toFixed(2);
+    }
+
+    // Initialize data-price attributes
+    {% for item in cart_items %}
+    document.getElementById('qty-{{ item.id }}').setAttribute('data-price', '{{ item.product.selling_price }}');
+    {% endfor %}
+</script>
+
+{% endblock %}
